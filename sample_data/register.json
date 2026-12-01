@@ -1,0 +1,223 @@
+{
+  "expected_epoch": 0,
+  "operator": "duty-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 1,
+      "title": "蒸汽阀双锅炉到店更换",
+      "body": "蒸汽阀双锅炉到店更换。到店前确认蒸汽接口型号及断电时间。",
+      "region": "central",
+      "group": "onsite",
+      "roles": [],
+      "tags": [
+        "蒸汽阀",
+        "急修"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "急修"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "load": [
+          {
+            "source": "dispatcher",
+            "at": 11980,
+            "seconds": 36
+          },
+          {
+            "source": "counter",
+            "at": 11990,
+            "seconds": 42
+          },
+          {
+            "source": "field",
+            "at": 11993,
+            "seconds": 47
+          }
+        ],
+        "capacity": 2,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ],
+        "arrival_minutes": 26,
+        "connectors": [
+          "r12"
+        ],
+        "spare_adapters": [
+          "coupler12"
+        ]
+      }
+    },
+    {
+      "key": "private",
+      "revision": 1,
+      "title": "蒸汽阀维修备件直配",
+      "body": "蒸汽阀维修备件直配。到店前确认蒸汽接口型号及断电时间。\n内部协调记录待复核。",
+      "region": "central",
+      "group": "onsite",
+      "roles": [
+        "internal"
+      ],
+      "tags": [
+        "蒸汽阀",
+        "急修"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "急修"
+      },
+      "starts": 11060,
+      "ends": 15200,
+      "attributes": {
+        "load": [
+          {
+            "source": "dispatcher",
+            "at": 11980,
+            "seconds": 51
+          },
+          {
+            "source": "counter",
+            "at": 11990,
+            "seconds": 60
+          },
+          {
+            "source": "field",
+            "at": 11993,
+            "seconds": 55
+          }
+        ],
+        "capacity": 3,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ]
+      }
+    },
+    {
+      "key": "backup",
+      "revision": 1,
+      "title": "蒸汽阀抢修合作网",
+      "body": "蒸汽阀抢修合作网。到店前确认蒸汽接口型号及断电时间。\n备选项应由当班人员确认，接受现场更改。",
+      "region": "central",
+      "group": "depot",
+      "roles": [],
+      "tags": [
+        "蒸汽阀",
+        "急修"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "急修"
+      },
+      "starts": 11120,
+      "ends": 15700,
+      "attributes": {
+        "load": [
+          {
+            "source": "dispatcher",
+            "at": 11980,
+            "seconds": 66
+          },
+          {
+            "source": "counter",
+            "at": 11990,
+            "seconds": 78
+          },
+          {
+            "source": "field",
+            "at": 11993,
+            "seconds": 63
+          }
+        ],
+        "capacity": 4,
+        "busy": [
+          [
+            12600,
+            12960
+          ]
+        ]
+      }
+    },
+    {
+      "key": "unrelated",
+      "revision": 1,
+      "title": "温控板现场校正",
+      "body": "温控板现场校正。请携带当班签收记录。",
+      "region": "central",
+      "group": "bench",
+      "roles": [],
+      "tags": [
+        "温控板现场校正",
+        "急修"
+      ],
+      "facets": {
+        "route": "transfer",
+        "class": "急修"
+      },
+      "starts": 11180,
+      "ends": 16200,
+      "attributes": {
+        "load": [
+          {
+            "source": "dispatcher",
+            "at": 11980,
+            "seconds": 81
+          },
+          {
+            "source": "counter",
+            "at": 11990,
+            "seconds": 96
+          },
+          {
+            "source": "field",
+            "at": 11993,
+            "seconds": 71
+          }
+        ],
+        "capacity": 5,
+        "busy": [
+          [
+            11000,
+            11700
+          ]
+        ]
+      }
+    }
+  ],
+  "policy": {
+    "aliases": {
+      "打奶阀": "蒸汽阀"
+    },
+    "selection": {
+      "group_cap": 1,
+      "reserves": {
+        "depot": 1
+      }
+    },
+    "guard": {
+      "duration": 300,
+      "required_facets": [
+        "class"
+      ]
+    },
+    "signal": {},
+    "operation": {
+      "adapter_routes": [
+        {
+          "source": "r12",
+          "target": "r14",
+          "adapter": "coupler12",
+          "minutes": 8
+        }
+      ]
+    }
+  }
+}

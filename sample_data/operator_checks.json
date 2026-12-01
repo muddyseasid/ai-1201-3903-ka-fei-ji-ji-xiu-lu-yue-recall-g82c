@@ -1,0 +1,10 @@
+{
+  "accept": {
+    "connector": "r14"
+  },
+  "deny": {
+    "connector": "r15"
+  },
+  "reason": "CONNECTOR_PATH_UNAVAILABLE",
+  "evidence": "adapter_count"
+}

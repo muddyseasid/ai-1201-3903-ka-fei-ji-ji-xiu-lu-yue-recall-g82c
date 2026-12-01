@@ -1,0 +1,65 @@
+{
+  "expected_epoch": 1,
+  "operator": "evening-desk",
+  "records": [
+    {
+      "key": "first",
+      "revision": 2,
+      "title": "蒸汽阀双锅炉到店更换",
+      "body": "蒸汽阀双锅炉到店更换。到店前确认蒸汽接口型号及断电时间。",
+      "region": "central",
+      "group": "onsite",
+      "roles": [],
+      "tags": [
+        "蒸汽阀",
+        "急修"
+      ],
+      "facets": {
+        "route": "board/near",
+        "class": "急修"
+      },
+      "starts": 11000,
+      "ends": 14700,
+      "attributes": {
+        "load": [
+          {
+            "source": "field",
+            "at": 16000,
+            "seconds": 1
+          },
+          {
+            "source": "desk",
+            "at": 12700,
+            "seconds": 92
+          }
+        ],
+        "capacity": 2,
+        "busy": [
+          [
+            12790,
+            13000
+          ]
+        ],
+        "arrival_minutes": 26,
+        "connectors": [
+          "r12"
+        ],
+        "spare_adapters": [
+          "coupler12"
+        ]
+      }
+    },
+    {
+      "key": "delayed-error",
+      "title": "蒸汽阀双锅炉到店更换",
+      "starts": 15001,
+      "ends": 15000
+    }
+  ],
+  "remove": [
+    {
+      "key": "unrelated",
+      "revision": 2
+    }
+  ]
+}
