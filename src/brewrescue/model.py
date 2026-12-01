@@ -111,16 +111,20 @@ class Request:
     limit: int = 5
     request_id: str = ''
     cursor: str = ''
+    pageable: bool = False
 
     @classmethod
     def parse(cls, raw):
         body = Read(raw,'query payload')
         identity = body.restricted('request_id') if 'request_id' in body.document else ''
+        paging = bool(body.document.get('pageable', False))
+        if not isinstance(body.document.get('pageable', False), bool):
+            raise ContractError('pageable', 'BOOLEAN_REQUIRED')
         return cls(query=body.field('query','',text,512,blank=True),at=body.field('at',None,integer),
                    region=body.restricted('region','central'),actor=body.restricted('actor','desk'),
                    roles=body.field('roles',[],strings,16),facets=body.facets(16), request_id=identity,
                    limit=body.field('limit',5,integer,1,30),follow_up=body.field('follow_up','',text,256,blank=True),
-                   cursor=body.field('cursor','',text,600,blank=True))
+                   cursor=body.field('cursor','',text,1024,blank=True), pageable=paging)
 
 
 @dataclass(frozen=True)

@@ -12,16 +12,20 @@ class Diversity:
     urgency: float
     horizon: int
     reserves: dict
+    pageable: bool = False
+    urgent_horizon: int = 0
 
 
 def configure(rule):
     layout = rule.settings
     reserve = mapping(layout.get('reserves', {}), 'reserves')
+    urgent_horizon = integer(layout.get('urgent_horizon', layout.get('horizon', 7200)), 'urgent_horizon', 1, 86400)
     return Diversity(integer(layout.get('group_cap', 2), 'group_cap', 1, 15),
                      number(layout.get('redundancy', .24), 'redundancy', 0, 2),
                      number(layout.get('urgency', .2), 'urgency', 0, 2),
                      integer(layout.get('horizon', 7200), 'horizon', 1, 86400),
-                     {key: integer(slots,'reserved slots',1,10) for key,slots in reserve.items()})
+                     {key: integer(slots,'reserved slots',1,10) for key,slots in reserve.items()},
+                     bool(layout.get('pageable', False)), urgent_horizon)
 
 
 def similarity(row, previous):

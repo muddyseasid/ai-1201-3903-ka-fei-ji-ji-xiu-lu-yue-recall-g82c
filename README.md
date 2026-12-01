@@ -28,5 +28,15 @@ curl -fsS -H 'Content-Type: application/json' --data-binary @sample_data/request
 
 `GET /routes` 列出入口。发布目录使用 WAL 模式的 SQLite，回执使用带锁的原子 JSON，容器将状态写入专用数据卷；宿主机端口仅监听本机。HTTP 面向受信任的运营调用方，角色声明由受信任的调用方提供，服务部署在受保护的本地网络中。调用方需先核验用户身份再传入相应角色。`GET /activity` 可查看代际和当天最近的决定编号。
 
+## 连续清单与改判
+
+普通召回只回一批。选择策略 `selection.pageable=true` 且请求带 `"pageable": true` 与 `request_id` 时，首页冻结整张有序合格名单并返回第一页与 HMAC 游标；后续页在同一请求体上带 `cursor` 续取，不重排、无重无漏。分组上限跨页累计，停办/撤资质/负载变化在续页改判撤下并说明替换去向，名额撤下后才释放；更急候选仅在剩余时限命中且有空位时由系统裁决前插。游标与页账持久化在状态目录，进程重启后仍可续页。
+
+```sh
+curl -fsS -H 'Content-Type: application/json' --data-binary @sample_data/paged_request.json http://127.0.0.1:18202/recall-repair
+```
+
+返回的 `paging` 块含 `bound`（工单/代际/每页条数）、`next_cursor`、`withdrawn`、`promotions`、`deferred`、`capped` 与 `group_spending`；契约细节见 [接口契约](docs/SPEC.md) 的「连续清单与改判」。
+
 - [接口契约](docs/SPEC.md)
 - [模块与故障回归](docs/DEPTH.md)

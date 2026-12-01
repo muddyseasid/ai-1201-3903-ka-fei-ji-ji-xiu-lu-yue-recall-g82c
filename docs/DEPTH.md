@@ -14,6 +14,7 @@
 | M5 repair_mix | 按相关性、覆盖和截止时点重排，候选上限按品类约束 | `POST /recall-repair` | `src/brewrescue/repair_mix/contracts.py` `src/brewrescue/repair_mix/mix.py` `src/brewrescue/repair_mix/service.py` | `tests/test_repair_mix.py` |
 | M6 visit_register | 记录决定与后续结果，按窗口查阅去重后的观测 | `GET /activity` | `src/brewrescue/visit_register/contracts.py`  `src/brewrescue/visit_register/service.py` | `tests/test_visit_register.py` |
 | M7 connector_routes | 搜索备件和转接件的最短可用路径，并合并到店时限 | `POST /recall-repair` | `src/brewrescue/connector_routes/contracts.py` `src/brewrescue/connector_routes/connector_routes_rules.py` | `tests/test_connector_routes.py` |
+| M8 paged_recall | 冻结连续清单与服务端页账，翻页改判、撤下替换、分组名额跨页累计与急单前插裁决 | `POST /recall-repair` | `src/brewrescue/paged_recall/cursor.py` `src/brewrescue/paged_recall/ledger.py` `src/brewrescue/paged_recall/service.py` | `tests/test_paged_recall.py` |
 
 ## 边界回归
 
@@ -27,5 +28,10 @@
 | TRAP-50 | 通道量纲变更不应改变融合排名 | `src/brewrescue/parts_recall/service.py` | `tests/test_parts_recall.py::TestRetrieval::test_fusion_scale_invariance` |
 | TRAP-53 | 加入其他候选不改变已存在候选的信号 | `src/brewrescue/technician_load/service.py` | `tests/test_technician_load.py::TestSignal::test_candidate_invariance_in_mixed_batch` |
 | TRAP-54 | 修改字典后下游不复用上一份索引 | `src/brewrescue/parts_recall/service.py` | `tests/test_parts_recall.py::TestRetrieval::test_upstream_dictionary_replacement` |
+| TRAP-61 | 翻页重排导致候选重复、跳项或挤掉本可赶上的队伍：名单必须首页冻结、续页只切片 | `src/brewrescue/paged_recall/service.py` | `tests/test_paged_recall.py::TestContinuousManifest::test_qualified_candidates_cross_pages_without_duplicate_or_gap` |
+| TRAP-62 | 分组上限在翻页间重新计数会让同组候选重复占位：名额必须跨页累计，撤下后才释放 | `src/brewrescue/paged_recall/service.py` | `tests/test_paged_recall.py::TestContinuousManifest::test_group_cap_accumulates_across_pages_and_only_blocks_beyond_cap` |
+| TRAP-63 | 停办/撤资质后旧名单残留失效队且无替换说明：续页逐项改判并给出替换去向 | `src/brewrescue/paged_recall/service.py` | `tests/test_paged_recall.py::TestContinuousManifest::test_withdrawal_between_pages_releases_slot_and_names_replacement` |
+| TRAP-64 | 急单前插挤掉在限队伍：前插仅在剩余时限命中且空位由撤下释放时由系统裁决 | `src/brewrescue/paged_recall/service.py` | `tests/test_paged_recall.py::TestContinuousManifest::test_urgent_candidate_front_inserts_only_with_free_slot_and_horizon` |
+| TRAP-65 | 游标可被篡改以更换工单、每页条数或代际：HMAC 封口并校验绑定 | `src/brewrescue/paged_recall/cursor.py` | `tests/test_paged_recall.py::TestContinuousManifest::test_cursor_rejects_changed_work_order_page_size_and_tampering` |
 
 发布安装同一个版本的索引、信号、限制与排序策略。服务以一次读取获得内容和实时限制，每张回执记录使用的版本与激活代际。

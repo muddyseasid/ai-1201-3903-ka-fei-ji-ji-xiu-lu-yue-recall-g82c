@@ -12,6 +12,9 @@ from .repair_mix.service import choose_with_metrics, validate as validate_panel
 from .visit_register.contracts import RunKey, rolling_funnel
 from .visit_register.service import Receipts
 from .connector_routes.service import assess, validate as validate_operation
+from .paged_recall.cursor import load_secret
+from .paged_recall.ledger import LedgerStore
+from .paged_recall.service import open_page, turn_page
 
 
 def prepared(records, policy, base, changed):
@@ -40,13 +43,18 @@ def produce(snapshot, ask, journal):
     output['observation_window'] = window
     output.update(digest=view.digest,search=evidence,at=ask.at,filtered=reasons,recalled=len(results),
                   signals=asdict(descriptions),experiment=lane.experiment,bucket=lane.bucket,route_reason=lane.reason)
+    # 分页冻结需要全链路通过后的候选池（地板分在 freeze_manifest 内再裁决一次）。
+    output['_pipeline_candidates'] = plan
     return output
 
 
 class Desk:
     def __init__(self, folder):
-        self.catalog = Catalog(Path(folder,'editions.db'),prepared)
-        self.receipts = Receipts(Path(folder,'receipts.db'))
+        self.home = Path(folder)
+        self.catalog = Catalog(self.home/'editions.db',prepared)
+        self.receipts = Receipts(self.home/'receipts.db')
+        self.ledgers = LedgerStore(self.home)
+        self.page_secret = load_secret(self.home)
 
     def status(self):
         state = coordinates(self.catalog.read())
@@ -63,15 +71,29 @@ class Desk:
 
     def find(self, instruction):
         mesh = Request.parse(instruction)
+        if mesh.cursor:
+            # 续页：游标绑定工单、每页条数与原激活代际，不新建决定回执。
+            return turn_page(self, mesh, self.receipts)
         for _ in (0,1,2):
             view = self.catalog.read()
             receipt = RunKey.build(mesh,view)
-            answer = self.receipts.replay(receipt)
+            # 分页首页的幂等由服务端页账负责，不走普通决定回执的 replay。
+            answer = None if mesh.pageable else self.receipts.replay(receipt)
             if answer is None:
                 answer = produce(view,mesh,self.receipts)
                 if self.catalog.read().epoch != view.epoch:
                     continue
-                answer = self.receipts.save(receipt,answer['route'],answer)
+                pipeline = answer.pop('_pipeline_candidates')
+                if mesh.pageable:
+                    # 分页首页先冻结页账，再持久化不含内部候选对象的回执。
+                    paged = open_page(self, view, mesh, self.receipts,
+                                      {**answer, '_pipeline_candidates': pipeline})
+                    if mesh.request_id:
+                        self.receipts.save(receipt, answer['route'], answer)
+                    paged.update(run=receipt.request_id, epoch=view.epoch, version=view.version)
+                    answer = paged
+                elif mesh.request_id:
+                    answer = self.receipts.save(receipt,answer['route'],answer)
             if self.catalog.read().epoch == view.epoch:
                 return answer
         raise Conflict('CATALOG_MOVED_DURING_REQUEST')
